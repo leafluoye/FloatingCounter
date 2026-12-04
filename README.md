@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/leafluoye/FloatingCounter/releases/latest">
-    <img src="https://img.shields.io/badge/🚀_直接下载解压即用_Windows_64-bit-0284C7?style=for-the-badge&logo=windows&logoColor=white" alt="Download Executable">
+    <img src="https://img.shields.io/badge/🚀_直接下载exe双击即用_Windows_64-bit-0284C7?style=for-the-badge&logo=windows&logoColor=white" alt="Download Executable">
   </a>
 </p>
 
