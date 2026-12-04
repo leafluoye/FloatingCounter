@@ -1,0 +1,25 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyInstaller build / dist
+build/
+dist/
+*.spec.bak
+
+# Local configs and backups (protect user real data from git overwrites)
+counter_config.json
+counter_config.json.corrupt_backup_*
+icon.ico
+
+# Temporary files & original raw media
+temp_html.txt
+*.tmp_*
+计数演示_加页开箱.mp4
+计数演示_加页开箱.gif
+
+# Private dev specs & automation tools
+docs/
+tools/
+

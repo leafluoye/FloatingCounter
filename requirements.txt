@@ -1,0 +1,4 @@
+# WebView2 现代 CSS 渲染依赖 (Windows 10/11 原生内置 Edge WebView2 Runtime)
+pywebview>=6.0.0
+# 仅在编译打包生成单文件 exe 时需要 pyinstaller
+pyinstaller>=6.0.0

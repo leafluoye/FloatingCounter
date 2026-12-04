@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>桌面悬浮计数器 · 设置</title>
+<link rel="stylesheet" href="settings.css">
+<!-- __INJECT_CSS__ -->
+</head>
+
+<body>
+  <div class="header">
+    <div class="global-hk-box">
+      <span style="color: var(--text-muted); font-size: 12px;" data-i18n="globalHkLabel">全局穿透热键:</span>
+      <input type="text" id="globalToggleHk" style="width: 120px; padding: 3px 8px;" oninput="onFieldChange(true)">
+      <button class="btn" id="btnRecGlobal" onclick="startRecord('global')" data-i18n="record">录制</button>
+      <button class="btn" onclick="clearHotkey('global')" data-i18n="clear">清空</button>
+    </div>
+    <div class="header-right">
+      <button type="button" class="btn" id="btnLangToggle" onclick="toggleLanguage()">🌐 EN / 中文</button>
+      <span id="adminBadge"></span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="sidebar">
+      <div class="sidebar-header" data-i18n="counterListHeader">计数窗列表</div>
+      <div class="counter-list" id="counterList"></div>
+      <div class="sidebar-footer">
+        <button class="btn" onclick="addCounter()" data-i18n="addBtn">+ 新增</button>
+        <button class="btn" onclick="copyCounter()" data-i18n="copyBtn">复制</button>
+        <button class="btn btn-danger" onclick="deleteCounter()" data-i18n="deleteBtn">删除</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('basic', this)" data-i18n="tabBasic">基础与热键</button>
+        <button class="tab-btn" onclick="switchTab('style', this)" data-i18n="tabStyle">外观样式</button>
+        <button class="tab-btn" onclick="switchTab('css', this)" data-i18n="tabCss">自定义 CSS</button>
+        <button class="tab-btn" onclick="switchTab('auto', this)" data-i18n="tabAuto">自动计数</button>
+        <button class="tab-btn" onclick="switchTab('rule', this)" data-i18n="tabRule">自定义规则</button>
+      </div>
+
+      <div class="tab-body">
+        <!-- Tab 1: Basic -->
+        <div class="tab-pane active" id="tab-basic">
+          <div class="form-row">
+            <div class="form-label" data-i18n="fNameLabel">窗口名称</div>
+            <div class="form-ctrl">
+              <input type="text" id="fName" style="width: 190px;" oninput="onFieldChange(true)">
+              <label class="switch-label"><input type="checkbox" id="fShowTitle" onchange="onFieldChange()"><span data-i18n="fShowTitleLabel">显示标题</span></label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label" data-i18n="fCounterIdLabel">窗口 ID</div>
+            <div class="form-ctrl">
+              <code class="counter-id-badge" id="fCounterId">c_main</code>
+              <button type="button" class="btn" id="btnCopyCounterId" onclick="copyCurrentCounterId()" data-i18n="fCopyCounterId">复制 ID</button>
+              <span style="color:var(--text-muted); font-size:11.5px;" data-i18n="fCounterIdHint">系统唯一标识（只读），多窗重名时可用 ID 精确联动</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label" data-i18n="fValueLabel">当前计数值</div>
+            <div class="form-ctrl">
+              <input type="number" id="fValue" style="width: 120px;" oninput="onFieldChange(true)">
+              <button class="btn" onclick="resetCurrentVal()" data-i18n="fResetValue">重置为 0</button>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="form-row">
+            <div class="form-label" data-i18n="fHkIncLabel">递增 (+1) 热键</div>
+            <div class="form-ctrl">
+              <input type="text" id="fHkInc" style="width: 170px;" oninput="onFieldChange(true)">
+              <button class="btn" id="btnRecInc" onclick="startRecord('inc')" data-i18n="record">录制</button>
+              <button class="btn" onclick="clearHotkey('inc')" data-i18n="clear">清空</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label" data-i18n="fHkDecLabel">递减 (-1) 热键</div>
+            <div class="form-ctrl">
+              <input type="text" id="fHkDec" style="width: 170px;" oninput="onFieldChange(true)">
+              <button class="btn" id="btnRecDec" onclick="startRecord('dec')" data-i18n="record">录制</button>
+              <button class="btn" onclick="clearHotkey('dec')" data-i18n="clear">清空</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label" data-i18n="fHkResetLabel">重置归零热键</div>
+            <div class="form-ctrl">
+              <input type="text" id="fHkReset" style="width: 170px;" oninput="onFieldChange(true)">
+              <button class="btn" id="btnRecReset" onclick="startRecord('reset')" data-i18n="record">录制</button>
+              <button class="btn" onclick="clearHotkey('reset')" data-i18n="clear">清空</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label" data-i18n="fHkHoldRepeatLabel">长按连发</div>
+            <div class="form-ctrl">
+              <label class="switch-label">
+                <input type="checkbox" id="fHkHoldRepeat" onchange="toggleHkHoldRepeatUI(); onFieldChange();">
+                <span data-i18n="fHkHoldRepeatText">长按递增/递减热键持续增减</span>
+              </label>
+            </div>
+          </div>
+          <div class="form-row" id="hkHoldRepeatConfigRow" style="display:none; margin-top:-6px;">
+            <div class="form-label"></div>
+            <div class="form-ctrl" style="gap:12px; color:var(--text-muted); font-size:12px;">
+              <span><span data-i18n="fHkHoldDelayLabel">触发延迟</span>
+                <input type="number" id="fHkHoldDelay" min="0.1" max="3.0" step="0.05" style="width: 68px; margin: 0 2px;" oninput="onFieldChange()"> <span data-i18n="secUnit">秒</span>
+              </span>
+              <span><span data-i18n="fHkHoldIntervalLabel">连发间隔</span>
+                <input type="number" id="fHkHoldInterval" min="0.03" max="2.0" step="0.01" style="width: 68px; margin: 0 2px;" oninput="updateHkHoldRateHint(); onFieldChange();"> <span data-i18n="secUnit">秒</span>
+              </span>
+              <span id="lblHkHoldRate" style="color:var(--accent); font-weight:600;">(约 10 次/秒)</span>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="form-row">
+            <div class="form-label" data-i18n="windowFeatureLabel">窗口特性</div>
+            <div class="form-ctrl">
+              <label class="switch-label"><input type="checkbox" id="fTopmost" onchange="onFieldChange()"><span data-i18n="fTopmostLabel">始终置顶</span></label>
+              <label class="switch-label" style="margin-left: 14px;"><input type="checkbox" id="fClickThrough" onchange="onFieldChange()"><span data-i18n="fClickThroughLabel">鼠标穿透</span></label>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="obs-box">
+            <div class="form-row" style="margin-bottom: 10px;">
+              <div class="form-label" data-i18n="obsSourceLabel">OBS 浏览器源</div>
+              <div class="form-ctrl">
+                <label class="switch-label" style="font-weight: 600;">
+                  <input type="checkbox" id="fObsEnabled" onchange="onObsFieldChange()"><span data-i18n="fObsEnabledLabel">启用本地 OBS 浏览器源</span>
+                </label>
+                <span style="color: var(--text-muted); font-size: 12px; margin-left: 6px;" data-i18n="fObsPortLabel">端口</span>
+                <input type="number" id="fObsPort" min="1024" max="65535" step="1" style="width: 84px;" oninput="onObsFieldChange()">
+                <span class="obs-status-badge obs-status-off" id="obsStatusBadge">未启用</span>
+              </div>
+            </div>
+            <div class="form-row" style="margin-bottom: 6px;">
+              <div class="form-label" data-i18n="fObsUrlLabel">当前窗口地址</div>
+              <div class="form-ctrl">
+                <input type="text" id="fObsUrl" class="obs-url-input" readonly>
+                <button type="button" class="btn btn-primary" id="btnCopyObsUrl" onclick="copyObsUrl()" data-i18n="fCopyObsUrl">复制 OBS 链接</button>
+              </div>
+            </div>
+            <div class="obs-hint" id="obsHintText" data-i18n="fObsHint">
+              在 OBS 中添加「浏览器」源并粘贴此地址即可，支持透明背景与全部自定义 CSS 动效（开关或端口改动需点击「应用并保存」生效）。
+            </div>
+          </div>
+        </div>
+        <!-- Tab 2: Style -->
+        <div class="tab-pane" id="tab-style">
+          <div class="form-row">
+            <div class="form-label" data-i18n="morandiLabel">莫兰迪预设</div>
+            <div class="form-ctrl" id="presetThemesBox"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-label" data-i18n="customColorLabel">自定义颜色</div>
+            <div class="form-ctrl">
+              <div class="color-group">
+                <span style="color:var(--text-muted);font-size:12px;" data-i18n="bgLabel">背景</span>
+                <button type="button" class="color-swatch-btn" id="swatchBg" onclick="toggleColorPicker('bg', this)" title="点击打开滑动拾色器"></button>
+                <input type="text" class="hex-input" id="hexBg" maxlength="7" oninput="onHexInput('bg', this.value)" onblur="normalizeHexInput('bg')">
+                <button type="button" class="btn btn-pick" id="btnPickBg" onclick="toggleScreenPicker('bg')" data-i18n="colorPickBtn">🎯 吸色</button>
+                <input type="hidden" id="fBgColor" value="#2B3238">
+              </div>
+              <div class="color-group">
+                <span style="color:var(--text-muted);font-size:12px;" data-i18n="fgLabel">文字</span>
+                <button type="button" class="color-swatch-btn" id="swatchFg" onclick="toggleColorPicker('fg', this)" title="点击打开滑动拾色器"></button>
+                <input type="text" class="hex-input" id="hexFg" maxlength="7" oninput="onHexInput('fg', this.value)" onblur="normalizeHexInput('fg')">
+                <button type="button" class="btn btn-pick" id="btnPickFg" onclick="toggleScreenPicker('fg')" data-i18n="colorPickBtn">🎯 吸色</button>
+                <input type="hidden" id="fFgColor" value="#C9D4DC">
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label" data-i18n="fontSizeLabel">数字大小</div>
+            <div class="form-ctrl">
+              <button class="btn" onclick="stepFont(-1)">-</button>
+              <input type="range" id="fFontSize" min="14" max="96" style="width: 180px;" oninput="onFontSlider()">
+              <button class="btn" onclick="stepFont(1)">+</button>
+              <span id="lblFontSize" style="font-weight:600; min-width: 48px;">36 px</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label" data-i18n="titleFontSizeLabel">标题大小</div>
+            <div class="form-ctrl">
+              <button class="btn" onclick="stepTitleFont(-1)">-</button>
+              <input type="range" id="fTitleFontSize" min="8" max="48" style="width: 180px;" oninput="onTitleFontSlider()">
+              <button class="btn" onclick="stepTitleFont(1)">+</button>
+              <span id="lblTitleFontSize" style="font-weight:600; min-width: 48px;">12 px</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label" data-i18n="opacityLabel">窗口透明度</div>
+            <div class="form-ctrl">
+              <input type="range" id="fOpacity" min="0.1" max="1.0" step="0.02" style="width: 210px;" oninput="onOpacitySlider()">
+              <span id="lblOpacity" style="font-weight:600; min-width: 48px;">90%</span>
+            </div>
+          </div>
+          <p style="color:var(--text-muted); font-size:12px; margin-top: 12px;" data-i18n="cssHint">
+            提示：开启自定义 CSS 后，上述颜色/字号/透明度会作为 CSS 变量注入（--bg-color 等），若自定义 CSS 中写了固定值则会覆盖它们。
+          </p>
+        </div>
+
+        <!-- Tab 3: Custom CSS -->
+        <div class="tab-pane" id="tab-css">
+          <div class="css-toolbar">
+            <label class="switch-label" style="font-weight: 600;">
+              <input type="checkbox" id="fEnableCss" onchange="onFieldChange()"><span data-i18n="enableCssLabel">启用当前计数器自定义 CSS</span>
+            </label>
+            <div class="css-actions">
+              <select id="cssPresetSelect" onchange="applyCssPreset(this.value)">
+                <option value="" data-i18n="cssPresetDefault">-- 选择 CSS 模板 --</option>
+              </select>
+              <button type="button" class="btn" id="btnSaveTemplate" onclick="openSaveTemplateModal()" data-i18n="saveTplBtn">💾 新建/保存模板</button>
+              <button type="button" class="btn btn-danger" id="btnDeleteTemplate" onclick="deleteSelectedTemplate()" data-i18n="delTplBtn" disabled>删除模板</button>
+              <button type="button" class="btn" onclick="copyCssToOthers()" data-i18n="copyToOthersBtn">复制到其他计数器</button>
+              <button type="button" class="btn btn-danger" onclick="clearCustomCss()" data-i18n="clear">清空</button>
+            </div>
+          </div>
+
+          <div class="ai-banner">
+            <div class="ai-banner-text" data-i18n="aiBannerCssText">
+              想让 AI 帮你写炫酷样式？复制规范说明文档发给 AI，把生成的 CSS 粘贴到下方即可实时生效。
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button class="btn btn-primary" id="btnCopyAiDoc" onclick="copyAiDoc()" data-i18n="copyAiDocBtn">📋 复制 AI 说明文档</button>
+              <button class="btn" onclick="toggleDocDrawer()" data-i18n="viewDocBtn">👁 查看文档</button>
+            </div>
+          </div>
+
+          <textarea class="css-editor" id="fCustomCss" spellcheck="false"
+            placeholder="/* 在此粘贴现代 CSS（支持圆角、渐变、发光阴影、@keyframes 动画等）&#10;   修改后实时同步到桌面悬浮窗 */"
+            oninput="onCssInput()"></textarea>
+
+          <div class="doc-drawer" id="docDrawer"></div>
+        </div>
+        <!-- Tab 4: Auto Counter -->
+        <div class="tab-pane" id="tab-auto">
+          <div class="css-toolbar">
+            <label class="switch-label" style="font-weight: 600;">
+              <input type="checkbox" id="fEnableAuto" onchange="onFieldChange()"><span data-i18n="enableAutoLabel">启用基础自动计数</span>
+            </label>
+            <div class="css-actions">
+              <select id="autoRulePresetSelect" onchange="addAutoRuleFromPreset(this.value); this.value='';">
+                <option value="" data-i18n="addPresetAutoRule">+ 从场景预设添加...</option>
+                <option value="rapid_f" data-i18n="presetRapidF">连按</option>
+                <option value="long_e" data-i18n="presetLongE">长按</option>
+                <option value="seq_qer" data-i18n="presetSeqQer">连招序列</option>
+                <option value="mouse4_rapid" data-i18n="presetMouse4">连按鼠标侧键</option>
+                <option value="timer_60" data-i18n="presetTimer60">每 60 秒定时自动 +1</option>
+                <option value="link_10" data-i18n="presetLink10">计数器联动</option>
+              </select>
+              <button type="button" class="btn btn-primary" onclick="addAutoRule()" data-i18n="addBlankAutoRule">+ 添加空白规则</button>
+            </div>
+          </div>
+          <div id="autoRulesContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+
+        <!-- Tab 5: Custom Rule Script -->
+        <div class="tab-pane" id="tab-rule">
+          <div class="css-toolbar">
+            <label class="switch-label" style="font-weight: 600;">
+              <input type="checkbox" id="fEnableRuleScript" onchange="onFieldChange()"><span data-i18n="enableRuleScriptLabel">启用当前计数器自定义规则脚本</span>
+            </label>
+            <div class="css-actions">
+              <select id="rulePresetSelect" onchange="applyRulePreset(this.value)">
+                <option value="" data-i18n="rulePresetDefault">-- 选择脚本模板 --</option>
+              </select>
+              <button type="button" class="btn" onclick="openSaveRuleTemplateModal()" data-i18n="saveTplBtn">💾 新建/保存模板</button>
+              <button type="button" class="btn btn-danger" id="btnDeleteRuleTemplate" onclick="deleteSelectedRuleTemplate()" data-i18n="delTplBtn" disabled>删除模板</button>
+              <button type="button" class="btn" onclick="copyRuleToOthers()" data-i18n="copyToOthersBtn">复制到其他计数器</button>
+              <button type="button" class="btn btn-danger" onclick="clearRuleScript()" data-i18n="clear">清空</button>
+            </div>
+          </div>
+
+          <div class="ai-banner">
+            <div class="ai-banner-text" data-i18n="aiBannerRuleText">
+              想让 AI 帮你写复杂的自动计数逻辑？复制规范说明文档发给 AI，把生成的 Python 脚本粘贴到下方即可。
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button class="btn btn-primary" id="btnCopyAiRuleDoc" onclick="copyAiRuleDoc()" data-i18n="copyAiDocBtn">📋 复制 AI 说明文档</button>
+              <button class="btn" onclick="toggleRuleDocDrawer()" data-i18n="viewDocBtn">👁 查看文档</button>
+            </div>
+          </div>
+
+          <textarea class="css-editor" id="fRuleScript" spellcheck="false"
+            placeholder="# 在此粘贴 Python 脚本 (必须包含 def on_event(ctx): 函数)&#10;# 修改后实时校验语法"
+            oninput="onRuleScriptInput()"></textarea>
+            
+          <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+            <span id="ruleScriptStatus" style="font-size: 12px; font-weight: 600;"></span>
+            <button class="btn" onclick="validateRuleScript()" data-i18n="validateScriptBtn">校验脚本</button>
+          </div>
+
+          <div class="doc-drawer" id="ruleDocDrawer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <button class="btn" onclick="restoreDefault()" data-i18n="restoreDefaultBtn">恢复默认</button>
+      <span class="status-msg" id="statusMsg" data-i18n="statusReady">实时预览已就绪</span>
+    </div>
+    <div class="footer-right">
+      <button class="btn" onclick="cancelAndClose()" data-i18n="cancelCloseBtn">关闭</button>
+      <button class="btn btn-primary" onclick="saveAll()" data-i18n="applySaveBtn">应用并保存</button>
+    </div>
+  </div>
+
+  <!-- Custom HSV Color Picker Popover -->
+  <div class="color-popover" id="hsvPickerPopover">
+    <div class="sv-wrap" id="svWrap">
+      <canvas id="svCanvas" width="224" height="148"></canvas>
+      <div class="sv-cursor" id="svCursor"></div>
+    </div>
+    <div class="hue-wrap" id="hueWrap">
+      <canvas id="hueCanvas" width="224" height="16"></canvas>
+      <div class="hue-cursor" id="hueCursor"></div>
+    </div>
+    <div class="picker-footer">
+      <div class="picker-preview-dot" id="pickerPreviewDot"></div>
+      <input type="text" class="hex-input" id="pickerHexInput" maxlength="7" oninput="onPickerHexInput(this.value)">
+      <button type="button" class="btn btn-primary" style="margin-left:auto;" onclick="closeColorPicker()" data-i18n="confirmBtn">确定</button>
+    </div>
+  </div>
+
+  <!-- Save Custom CSS Template Modal -->
+  <div class="modal-backdrop" id="saveTemplateModal" onclick="if (event.target === this) closeSaveTemplateModal();">
+    <div class="modal-card">
+      <div class="modal-title" data-i18n="saveCssTplTitle">保存自定义 CSS 模板</div>
+      <input type="text" id="tplNameInput" style="width:100%;" placeholder="输入模板名称，例如：我的暗金风" data-i18n-placeholder="saveCssTplPlaceholder" oninput="updateTemplateModalHint()">
+      <div class="modal-hint" id="tplSaveHint"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeSaveTemplateModal()" data-i18n="cancelBtn">取消</button>
+        <button type="button" class="btn btn-primary" onclick="confirmSaveTemplate()" data-i18n="confirmSaveBtn">确认保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Custom Rule Template Modal -->
+  <div class="modal-backdrop" id="saveRuleTemplateModal" onclick="if (event.target === this) closeSaveRuleTemplateModal();">
+    <div class="modal-card">
+      <div class="modal-title" data-i18n="saveRuleTplTitle">保存自定义规则脚本模板</div>
+      <input type="text" id="ruleTplNameInput" style="width:100%;" placeholder="输入模板名称，例如：我的连招" data-i18n-placeholder="saveRuleTplPlaceholder" oninput="updateRuleTemplateModalHint()">
+      <div class="modal-hint" id="ruleTplSaveHint"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeSaveRuleTemplateModal()" data-i18n="cancelBtn">取消</button>
+        <button type="button" class="btn btn-primary" onclick="confirmSaveRuleTemplate()" data-i18n="confirmSaveBtn">确认保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Running Process Picker Modal -->
+  <div class="modal-backdrop" id="processPickerModal" onclick="if (event.target === this) closeProcessPicker();">
+    <div class="modal-card" style="width: 480px; max-width: 92vw;">
+      <div class="modal-title" style="display:flex; align-items:center; justify-content:space-between;">
+        <span data-i18n="procPickerTitle">选择当前运行中的进程 / 窗口</span>
+        <button type="button" class="btn" onclick="refreshProcessPicker()" data-i18n="refreshBtn">🔄 刷新</button>
+      </div>
+      <input type="text" id="procSearchInput" style="width:100%;" placeholder="输入进程名或窗口标题过滤..." data-i18n-placeholder="procSearchPlaceholder" oninput="filterProcessList()">
+      <div class="proc-picker-list" id="procPickerList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeProcessPicker()" data-i18n="closeBtn">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copy Target Selection Modal -->
+  <div class="modal-backdrop" id="copyTargetModal" onclick="if (event.target === this) closeCopyTargetModal();">
+    <div class="modal-card" style="width: 440px; max-width: 92vw;">
+      <div class="modal-title" id="copyModalTitle">复制到其它计数器</div>
+      <div id="copyModalSourceSummary" style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;"></div>
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+        <span style="font-size: 12px; font-weight: 600;" data-i18n="copyTargetSelectLabel">选择接收目标：</span>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="btn" style="padding: 2px 8px; font-size: 11.5px;" onclick="toggleSelectAllCopyTargets(true)" data-i18n="selectAllBtn">全选</button>
+          <button type="button" class="btn" style="padding: 2px 8px; font-size: 11.5px;" onclick="toggleSelectAllCopyTargets(false)" data-i18n="clearBtn">清空</button>
+        </div>
+      </div>
+      <div id="copyTargetList" class="proc-picker-list" style="max-height: 220px; background: #FFF;"></div>
+      <div id="copyModalRiskWarning" style="font-size: 12px; color: var(--danger); font-weight: 600; min-height: 18px; margin-top: 8px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeCopyTargetModal()" data-i18n="cancelBtn">取消</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmCopyTarget" onclick="confirmCopyTarget()" data-i18n="confirmCopyBtn">确认覆盖</button>
+      </div>
+    </div>
+  </div>
+
+<script src="settings.js"></script>
+<!-- __INJECT_JS__ -->
+</body>
+</html>
+
